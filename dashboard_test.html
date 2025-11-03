@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="p-8">
+    <h1 class="text-2xl font-bold mb-4">Dashboard Comprehensive Test</h1>
+
+    <div class="space-y-4">
+        <button onclick="testAPI()" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+            Test API Endpoints
+        </button>
+
+        <button onclick="testTimeframes()" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+            Test Timeframe Filtering
+        </button>
+
+        <button onclick="openDashboard()" class="bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded">
+            Open Dashboard in New Tab
+        </button>
+    </div>
+
+    <div id="results" class="mt-8 space-y-4"></div>
+
+    <script>
+        function log(message, isError = false) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `p-3 rounded ${isError ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+
+        async function testAPI() {
+            log('Testing API endpoints...');
+
+            try {
+                // Test data endpoint
+                const dataResponse = await fetch('http://localhost:5000/api/data');
+                const data = await dataResponse.json();
+
+                if (data.total_metrics > 0) {
+                    log(`✓ Data API working: ${data.total_metrics} metrics loaded`);
+                    log(`✓ Health data keys: ${Object.keys(data.health_data).join(', ')}`);
+                } else {
+                    log('✗ Data API returned empty data', true);
+                }
+
+                // Test insights endpoint
+                const insightsResponse = await fetch('http://localhost:5000/api/insights');
+                const insights = await insightsResponse.json();
+
+                log(`✓ Insights API working: ${insights.insights.length} insights generated`);
+
+            } catch (error) {
+                log(`✗ API test failed: ${error.message}`, true);
+            }
+        }
+
+        async function testTimeframes() {
+            log('Testing timeframe filtering...');
+
+            const timeframes = [30, 60, 90];
+
+            for (const days of timeframes) {
+                try {
+                    const response = await fetch(`http://localhost:5000/api/data?days=${days}`);
+                    const data = await response.json();
+                    log(`✓ ${days}-day filter: ${data.total_metrics} metrics`);
+                } catch (error) {
+                    log(`✗ ${days}-day filter failed: ${error.message}`, true);
+                }
+            }
+        }
+
+        function openDashboard() {
+            window.open('http://localhost:5000', '_blank');
+            log('✓ Dashboard opened in new tab');
+        }
+
+        // Auto-run tests when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            log('Starting comprehensive dashboard tests...');
+            setTimeout(() => {
+                testAPI();
+                setTimeout(() => {
+                    testTimeframes();
+                }, 2000);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

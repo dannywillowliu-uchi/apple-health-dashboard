@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Health Analytics Dashboard</title>
+
+    <!-- Chart.js for interactive charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .metric-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .insight-card {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <nav class="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-heartbeat text-3xl mr-3"></i>
+                    <h1 class="text-2xl font-bold">Health Analytics Dashboard</h1>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="refreshData()" class="px-4 py-2 bg-white bg-opacity-20 rounded hover:bg-opacity-30 transition">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                    <button onclick="exportData('csv')" class="px-4 py-2 bg-white bg-opacity-20 rounded hover:bg-opacity-30 transition">
+                        <i class="fas fa-download mr-2"></i>Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- HRV Card -->
+            <div class="metric-card bg-white rounded-lg shadow p-6" onclick="showMetricDetail('heart_rate_variability')">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Heart Rate Variability</p>
+                        <p class="text-3xl font-bold text-gray-900" id="hrv-value">--</p>
+                        <p class="text-sm mt-1">
+                            <span id="hrv-trend" class="text-gray-600"></span>
+                        </p>
+                    </div>
+                    <div class="text-purple-500">
+                        <i class="fas fa-heart text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Steps Card -->
+            <div class="metric-card bg-white rounded-lg shadow p-6" onclick="showMetricDetail('steps')">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Daily Steps</p>
+                        <p class="text-3xl font-bold text-gray-900" id="steps-value">--</p>
+                        <p class="text-sm mt-1">
+                            <span id="steps-trend" class="text-gray-600"></span>
+                        </p>
+                    </div>
+                    <div class="text-blue-500">
+                        <i class="fas fa-walking text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercise Card -->
+            <div class="metric-card bg-white rounded-lg shadow p-6" onclick="showMetricDetail('exercise_time')">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Exercise Time</p>
+                        <p class="text-3xl font-bold text-gray-900" id="exercise-value">--</p>
+                        <p class="text-sm mt-1">
+                            <span id="exercise-trend" class="text-gray-600"></span>
+                        </p>
+                    </div>
+                    <div class="text-green-500">
+                        <i class="fas fa-running text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sleep Card -->
+            <div class="metric-card bg-white rounded-lg shadow p-6" onclick="showMetricDetail('sleep_hours')">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Sleep Hours</p>
+                        <p class="text-3xl font-bold text-gray-900" id="sleep-value">--</p>
+                        <p class="text-sm mt-1">
+                            <span id="sleep-trend" class="text-gray-600"></span>
+                        </p>
+                    </div>
+                    <div class="text-indigo-500">
+                        <i class="fas fa-bed text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Main Chart -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold text-gray-900">Trends Overview</h2>
+                    <select id="metric-selector" onchange="updateMainChart()" class="px-3 py-1 border rounded">
+                        <option value="heart_rate_variability">Heart Rate Variability</option>
+                        <option value="resting_heart_rate">Resting Heart Rate</option>
+                        <option value="steps">Steps</option>
+                        <option value="exercise_time">Exercise Time</option>
+                        <option value="sleep_hours">Sleep Hours</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Correlation Heatmap -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Metric Correlations</h2>
+                <div class="chart-container">
+                    <canvas id="correlationChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Health Insights -->
+            <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                    <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>Health Insights
+                </h2>
+                <div id="insights-container" class="space-y-3">
+                    <div class="text-gray-500 text-center py-4">
+                        <i class="fas fa-spinner loading-spinner text-2xl"></i>
+                        <p class="mt-2">Loading insights...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Panel -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                    <i class="fas fa-chart-bar text-blue-500 mr-2"></i>Statistics
+                </h2>
+                <div id="stats-container" class="space-y-3">
+                    <div class="flex justify-between py-2 border-b">
+                        <span class="text-gray-600">Total Metrics</span>
+                        <span class="font-semibold" id="total-metrics">-</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b">
+                        <span class="text-gray-600">Anomalies</span>
+                        <span class="font-semibold" id="total-anomalies">-</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b">
+                        <span class="text-gray-600">Positive Trends</span>
+                        <span class="font-semibold text-green-600" id="positive-trends">-</span>
+                    </div>
+                    <div class="flex justify-between py-2">
+                        <span class="text-gray-600">Negative Trends</span>
+                        <span class="font-semibold text-red-600" id="negative-trends">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metric Detail Modal -->
+    <div id="metricModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold" id="modal-title">Metric Details</h3>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div class="chart-container mb-4">
+                <canvas id="detailChart"></canvas>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="modal-stats">
+                <!-- Stats will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let mainChart = null;
+        let correlationChart = null;
+        let detailChart = null;
+        let healthData = {};
+        let analysisResults = {};
+
+        // Initialize dashboard on load
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshData();
+            setInterval(refreshData, 60000); // Auto-refresh every minute
+        });
+
+        // Fetch and update all data
+        async function refreshData() {
+            try {
+                // Fetch metrics data
+                const metricsResponse = await fetch('/api/metrics');
+                const metricsData = await metricsResponse.json();
+
+                healthData = metricsData;
+                analysisResults = metricsData.analysis;
+
+                // Update summary cards
+                updateSummaryCards();
+
+                // Update main chart
+                updateMainChart();
+
+                // Fetch and display insights
+                const insightsResponse = await fetch('/api/insights');
+                const insightsData = await insightsResponse.json();
+                displayInsights(insightsData);
+
+                // Fetch and display correlations
+                const correlationsResponse = await fetch('/api/correlations');
+                const correlationsData = await correlationsResponse.json();
+                displayCorrelations(correlationsData);
+
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        // Update summary cards with latest values
+        function updateSummaryCards() {
+            // HRV Card
+            if (analysisResults.heart_rate_variability) {
+                const hrv = analysisResults.heart_rate_variability;
+                document.getElementById('hrv-value').textContent = hrv.current + ' ms';
+                const trendIcon = hrv.trend === 'increasing' ? '↗' : hrv.trend === 'decreasing' ? '↘' : '→';
+                const trendColor = hrv.trend === 'increasing' ? 'text-green-600' : hrv.trend === 'decreasing' ? 'text-red-600' : 'text-gray-600';
+                document.getElementById('hrv-trend').innerHTML = `<span class="${trendColor}">${trendIcon} ${hrv.trend}</span>`;
+            }
+
+            // Steps Card
+            if (analysisResults.steps) {
+                const steps = analysisResults.steps;
+                document.getElementById('steps-value').textContent = Math.round(steps.current).toLocaleString();
+                const trendIcon = steps.trend === 'increasing' ? '↗' : steps.trend === 'decreasing' ? '↘' : '→';
+                document.getElementById('steps-trend').innerHTML = `<span>${trendIcon} ${Math.abs(steps.change_7d).toFixed(0)} from 7d ago</span>`;
+            }
+
+            // Exercise Card
+            if (analysisResults.exercise_time) {
+                const exercise = analysisResults.exercise_time;
+                document.getElementById('exercise-value').textContent = exercise.current.toFixed(0) + ' min';
+                const weekly = (exercise.mean * 7).toFixed(0);
+                const whoStatus = weekly >= 150 ? 'text-green-600' : 'text-yellow-600';
+                document.getElementById('exercise-trend').innerHTML = `<span class="${whoStatus}">${weekly} min/week</span>`;
+            }
+
+            // Sleep Card
+            if (analysisResults.sleep_hours) {
+                const sleep = analysisResults.sleep_hours;
+                document.getElementById('sleep-value').textContent = sleep.current.toFixed(1) + ' hrs';
+                const avgStatus = sleep.mean >= 7 ? 'text-green-600' : 'text-yellow-600';
+                document.getElementById('sleep-trend').innerHTML = `<span class="${avgStatus}">Avg: ${sleep.mean.toFixed(1)} hrs</span>`;
+            }
+        }
+
+        // Update main trend chart
+        async function updateMainChart() {
+            const selectedMetric = document.getElementById('metric-selector').value;
+
+            try {
+                const response = await fetch(`/api/metric/${selectedMetric}`);
+                const data = await response.json();
+
+                const ctx = document.getElementById('mainChart').getContext('2d');
+
+                if (mainChart) {
+                    mainChart.destroy();
+                }
+
+                mainChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.chart_data.labels,
+                        datasets: [{
+                            label: 'Daily Value',
+                            data: data.chart_data.values,
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.2,
+                            fill: true
+                        }, {
+                            label: '7-Day Moving Average',
+                            data: data.chart_data.moving_average,
+                            borderColor: 'rgb(239, 68, 68)',
+                            borderDash: [5, 5],
+                            borderWidth: 2,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'bottom'
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                display: true,
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                display: true,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error updating chart:', error);
+            }
+        }
+
+        // Display health insights
+        function displayInsights(data) {
+            const container = document.getElementById('insights-container');
+            container.innerHTML = '';
+
+            if (data.insights.length === 0) {
+                container.innerHTML = '<p class="text-gray-500">No insights available yet.</p>';
+                return;
+            }
+
+            data.insights.forEach(insight => {
+                const typeColors = {
+                    'critical': 'border-red-500 bg-red-50',
+                    'warning': 'border-yellow-500 bg-yellow-50',
+                    'positive': 'border-green-500 bg-green-50'
+                };
+
+                const icons = {
+                    'critical': 'fa-exclamation-triangle text-red-500',
+                    'warning': 'fa-exclamation-circle text-yellow-600',
+                    'positive': 'fa-check-circle text-green-500'
+                };
+
+                const card = document.createElement('div');
+                card.className = `insight-card border-l-4 p-4 rounded ${typeColors[insight.type]}`;
+                card.innerHTML = `
+                    <div class="flex items-start">
+                        <i class="fas ${icons[insight.type]} mt-1 mr-3"></i>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900">${insight.metric}: ${insight.message}</h4>
+                            <p class="text-sm text-gray-600 mt-1">${insight.recommendation}</p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Update statistics
+            if (data.summary) {
+                document.getElementById('total-metrics').textContent = data.summary.total_metrics;
+                document.getElementById('total-anomalies').textContent = data.summary.anomalies_detected;
+                document.getElementById('positive-trends').textContent = data.summary.positive_trends;
+                document.getElementById('negative-trends').textContent = data.summary.negative_trends;
+            }
+        }
+
+        // Display correlation heatmap
+        function displayCorrelations(data) {
+            const ctx = document.getElementById('correlationChart').getContext('2d');
+
+            if (correlationChart) {
+                correlationChart.destroy();
+            }
+
+            // Create simple bar chart of top correlations
+            const labels = data.correlations.slice(0, 5).map(c =>
+                `${c.metric1.substring(0, 10)} vs ${c.metric2.substring(0, 10)}`
+            );
+            const values = data.correlations.slice(0, 5).map(c => c.correlation);
+            const colors = values.map(v => v > 0 ? 'rgba(34, 197, 94, 0.8)' : 'rgba(239, 68, 68, 0.8)');
+
+            correlationChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Correlation',
+                        data: values,
+                        backgroundColor: colors
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            min: -1,
+                            max: 1,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show metric detail modal
+        async function showMetricDetail(metric) {
+            const modal = document.getElementById('metricModal');
+            modal.classList.remove('hidden');
+
+            document.getElementById('modal-title').textContent = metric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+            try {
+                const response = await fetch(`/api/metric/${metric}`);
+                const data = await response.json();
+
+                // Update detail chart
+                const ctx = document.getElementById('detailChart').getContext('2d');
+
+                if (detailChart) {
+                    detailChart.destroy();
+                }
+
+                // Find anomalies for highlighting
+                const anomalyDates = data.analysis.anomalies.map(a => a.date);
+                const pointColors = data.chart_data.labels.map(date =>
+                    anomalyDates.includes(date) ? 'rgb(239, 68, 68)' : 'rgb(59, 130, 246)'
+                );
+
+                detailChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.chart_data.labels,
+                        datasets: [{
+                            label: 'Value',
+                            data: data.chart_data.values,
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            pointBackgroundColor: pointColors,
+                            pointBorderColor: pointColors,
+                            tension: 0.2,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+
+                // Update stats
+                const statsHtml = `
+                    <div class="text-center p-3 bg-gray-50 rounded">
+                        <p class="text-2xl font-bold">${data.analysis.mean}</p>
+                        <p class="text-sm text-gray-600">Mean</p>
+                    </div>
+                    <div class="text-center p-3 bg-gray-50 rounded">
+                        <p class="text-2xl font-bold">${data.analysis.median}</p>
+                        <p class="text-sm text-gray-600">Median</p>
+                    </div>
+                    <div class="text-center p-3 bg-gray-50 rounded">
+                        <p class="text-2xl font-bold">${data.analysis.std}</p>
+                        <p class="text-sm text-gray-600">Std Dev</p>
+                    </div>
+                    <div class="text-center p-3 bg-gray-50 rounded">
+                        <p class="text-2xl font-bold">${data.analysis.anomalies.length}</p>
+                        <p class="text-sm text-gray-600">Anomalies</p>
+                    </div>
+                `;
+                document.getElementById('modal-stats').innerHTML = statsHtml;
+
+            } catch (error) {
+                console.error('Error fetching metric detail:', error);
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('metricModal').classList.add('hidden');
+        }
+
+        // Export data
+        async function exportData(format) {
+            try {
+                const response = await fetch(`/api/export/${format}`);
+
+                if (format === 'csv') {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'health_analysis.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                } else {
+                    const data = await response.json();
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'health_analysis.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                }
+            } catch (error) {
+                console.error('Error exporting data:', error);
+            }
+        }
+    </script>
+</body>
+</html>

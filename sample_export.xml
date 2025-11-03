@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE HealthData [
+<!ELEMENT HealthData (ExportDate|Me|Record|Workout|ActivitySummary|ClinicalRecord)*>
+<!ATTLIST HealthData locale CDATA #REQUIRED>
+<!ELEMENT ExportDate (#PCDATA)>
+<!ATTLIST ExportDate value CDATA #REQUIRED>
+<!ELEMENT Me (HKCharacteristicTypeIdentifierDateOfBirth|HKCharacteristicTypeIdentifierBiologicalSex|HKCharacteristicTypeIdentifierBloodType|HKCharacteristicTypeIdentifierFitzpatrickSkinType)*>
+<!ELEMENT Record EMPTY>
+<!ATTLIST Record type CDATA #REQUIRED>
+<!ATTLIST Record sourceName CDATA #REQUIRED>
+<!ATTLIST Record sourceVersion CDATA #IMPLIED>
+<!ATTLIST Record unit CDATA #IMPLIED>
+<!ATTLIST Record creationDate CDATA #IMPLIED>
+<!ATTLIST Record startDate CDATA #REQUIRED>
+<!ATTLIST Record endDate CDATA #REQUIRED>
+<!ATTLIST Record value CDATA #REQUIRED>
+]>
+<HealthData locale="en_US">
+ <ExportDate value="2024-10-26 21:20:00 +0000"/>
+ <Me HKCharacteristicTypeIdentifierDateOfBirth="1985-06-15" HKCharacteristicTypeIdentifierBiologicalSex="HKBiologicalSexMale" HKCharacteristicTypeIdentifierBloodType="HKBloodTypeAPositive" HKCharacteristicTypeIdentifierFitzpatrickSkinType="HKFitzpatrickSkinTypeIII"/>
+
+ <!-- Heart Rate Data -->
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" sourceVersion="10.1" unit="count/min" creationDate="2024-08-01 06:30:00 +0000" startDate="2024-08-01 06:30:00 +0000" endDate="2024-08-01 06:30:00 +0000" value="72"/>
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" sourceVersion="10.1" unit="count/min" creationDate="2024-08-02 06:30:00 +0000" startDate="2024-08-02 06:30:00 +0000" endDate="2024-08-02 06:30:00 +0000" value="68"/>
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" sourceVersion="10.1" unit="count/min" creationDate="2024-08-03 06:30:00 +0000" startDate="2024-08-03 06:30:00 +0000" endDate="2024-08-03 06:30:00 +0000" value="75"/>
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" sourceVersion="10.1" unit="count/min" creationDate="2024-08-04 06:30:00 +0000" startDate="2024-08-04 06:30:00 +0000" endDate="2024-08-04 06:30:00 +0000" value="71"/>
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" sourceVersion="10.1" unit="count/min" creationDate="2024-08-05 06:30:00 +0000" startDate="2024-08-05 06:30:00 +0000" endDate="2024-08-05 06:30:00 +0000" value="69"/>
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" sourceVersion="10.1" unit="count/min" creationDate="2024-08-06 06:30:00 +0000" startDate="2024-08-06 06:30:00 +0000" endDate="2024-08-06 06:30:00 +0000" value="73"/>
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" sourceVersion="10.1" unit="count/min" creationDate="2024-08-07 06:30:00 +0000" startDate="2024-08-07 06:30:00 +0000" endDate="2024-08-07 06:30:00 +0000" value="70"/>
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" sourceVersion="10.1" unit="count/min" creationDate="2024-08-08 06:30:00 +0000" startDate="2024-08-08 06:30:00 +0000" endDate="2024-08-08 06:30:00 +0000" value="74"/>
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" sourceVersion="10.1" unit="count/min" creationDate="2024-08-09 06:30:00 +0000" startDate="2024-08-09 06:30:00 +0000" endDate="2024-08-09 06:30:00 +0000" value="67"/>
+ <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" sourceVersion="10.1" unit="count/min" creationDate="2024-08-10 06:30:00 +0000" startDate="2024-08-10 06:30:00 +0000" endDate="2024-08-10 06:30:00 +0000" value="76"/>
+
+ <!-- Step Count Data -->
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" sourceVersion="18.0.1" unit="count" creationDate="2024-08-01 23:59:59 +0000" startDate="2024-08-01 00:00:00 +0000" endDate="2024-08-01 23:59:59 +0000" value="8542"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" sourceVersion="18.0.1" unit="count" creationDate="2024-08-02 23:59:59 +0000" startDate="2024-08-02 00:00:00 +0000" endDate="2024-08-02 23:59:59 +0000" value="9876"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" sourceVersion="18.0.1" unit="count" creationDate="2024-08-03 23:59:59 +0000" startDate="2024-08-03 00:00:00 +0000" endDate="2024-08-03 23:59:59 +0000" value="7234"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" sourceVersion="18.0.1" unit="count" creationDate="2024-08-04 23:59:59 +0000" startDate="2024-08-04 00:00:00 +0000" endDate="2024-08-04 23:59:59 +0000" value="10456"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" sourceVersion="18.0.1" unit="count" creationDate="2024-08-05 23:59:59 +0000" startDate="2024-08-05 00:00:00 +0000" endDate="2024-08-05 23:59:59 +0000" value="8923"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" sourceVersion="18.0.1" unit="count" creationDate="2024-08-06 23:59:59 +0000" startDate="2024-08-06 00:00:00 +0000" endDate="2024-08-06 23:59:59 +0000" value="9167"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" sourceVersion="18.0.1" unit="count" creationDate="2024-08-07 23:59:59 +0000" startDate="2024-08-07 00:00:00 +0000" endDate="2024-08-07 23:59:59 +0000" value="7845"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" sourceVersion="18.0.1" unit="count" creationDate="2024-08-08 23:59:59 +0000" startDate="2024-08-08 00:00:00 +0000" endDate="2024-08-08 23:59:59 +0000" value="11234"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" sourceVersion="18.0.1" unit="count" creationDate="2024-08-09 23:59:59 +0000" startDate="2024-08-09 00:00:00 +0000" endDate="2024-08-09 23:59:59 +0000" value="8756"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" sourceVersion="18.0.1" unit="count" creationDate="2024-08-10 23:59:59 +0000" startDate="2024-08-10 00:00:00 +0000" endDate="2024-08-10 23:59:59 +0000" value="9432"/>
+
+ <!-- VO2 Max Data -->
+ <Record type="HKQuantityTypeIdentifierVO2Max" sourceName="Apple Watch" sourceVersion="10.1" unit="mL/kg*min" creationDate="2024-08-01 14:30:00 +0000" startDate="2024-08-01 14:00:00 +0000" endDate="2024-08-01 14:30:00 +0000" value="45.2"/>
+ <Record type="HKQuantityTypeIdentifierVO2Max" sourceName="Apple Watch" sourceVersion="10.1" unit="mL/kg*min" creationDate="2024-08-03 15:15:00 +0000" startDate="2024-08-03 15:00:00 +0000" endDate="2024-08-03 15:15:00 +0000" value="46.1"/>
+ <Record type="HKQuantityTypeIdentifierVO2Max" sourceName="Apple Watch" sourceVersion="10.1" unit="mL/kg*min" creationDate="2024-08-05 16:45:00 +0000" startDate="2024-08-05 16:30:00 +0000" endDate="2024-08-05 16:45:00 +0000" value="44.9"/>
+ <Record type="HKQuantityTypeIdentifierVO2Max" sourceName="Apple Watch" sourceVersion="10.1" unit="mL/kg*min" creationDate="2024-08-07 17:20:00 +0000" startDate="2024-08-07 17:00:00 +0000" endDate="2024-08-07 17:20:00 +0000" value="45.7"/>
+ <Record type="HKQuantityTypeIdentifierVO2Max" sourceName="Apple Watch" sourceVersion="10.1" unit="mL/kg*min" creationDate="2024-08-09 14:45:00 +0000" startDate="2024-08-09 14:30:00 +0000" endDate="2024-08-09 14:45:00 +0000" value="46.0"/>
+
+ <!-- Heart Rate Variability Data -->
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" sourceName="Apple Watch" sourceVersion="10.1" unit="ms" creationDate="2024-08-01 07:00:00 +0000" startDate="2024-08-01 07:00:00 +0000" endDate="2024-08-01 07:00:00 +0000" value="42.5"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" sourceName="Apple Watch" sourceVersion="10.1" unit="ms" creationDate="2024-08-02 07:00:00 +0000" startDate="2024-08-02 07:00:00 +0000" endDate="2024-08-02 07:00:00 +0000" value="38.7"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" sourceName="Apple Watch" sourceVersion="10.1" unit="ms" creationDate="2024-08-03 07:00:00 +0000" startDate="2024-08-03 07:00:00 +0000" endDate="2024-08-03 07:00:00 +0000" value="45.2"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" sourceName="Apple Watch" sourceVersion="10.1" unit="ms" creationDate="2024-08-04 07:00:00 +0000" startDate="2024-08-04 07:00:00 +0000" endDate="2024-08-04 07:00:00 +0000" value="41.8"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" sourceName="Apple Watch" sourceVersion="10.1" unit="ms" creationDate="2024-08-05 07:00:00 +0000" startDate="2024-08-05 07:00:00 +0000" endDate="2024-08-05 07:00:00 +0000" value="39.4"/>
+
+ <!-- Active Energy Data -->
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="Apple Watch" sourceVersion="10.1" unit="kcal" creationDate="2024-08-01 23:59:59 +0000" startDate="2024-08-01 00:00:00 +0000" endDate="2024-08-01 23:59:59 +0000" value="542"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="Apple Watch" sourceVersion="10.1" unit="kcal" creationDate="2024-08-02 23:59:59 +0000" startDate="2024-08-02 00:00:00 +0000" endDate="2024-08-02 23:59:59 +0000" value="687"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="Apple Watch" sourceVersion="10.1" unit="kcal" creationDate="2024-08-03 23:59:59 +0000" startDate="2024-08-03 00:00:00 +0000" endDate="2024-08-03 23:59:59 +0000" value="423"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="Apple Watch" sourceVersion="10.1" unit="kcal" creationDate="2024-08-04 23:59:59 +0000" startDate="2024-08-04 00:00:00 +0000" endDate="2024-08-04 23:59:59 +0000" value="712"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="Apple Watch" sourceVersion="10.1" unit="kcal" creationDate="2024-08-05 23:59:59 +0000" startDate="2024-08-05 00:00:00 +0000" endDate="2024-08-05 23:59:59 +0000" value="598"/>
+
+ <!-- Walking Distance Data -->
+ <Record type="HKQuantityTypeIdentifierDistanceWalkingRunning" sourceName="iPhone" sourceVersion="18.0.1" unit="km" creationDate="2024-08-01 23:59:59 +0000" startDate="2024-08-01 00:00:00 +0000" endDate="2024-08-01 23:59:59 +0000" value="6.8"/>
+ <Record type="HKQuantityTypeIdentifierDistanceWalkingRunning" sourceName="iPhone" sourceVersion="18.0.1" unit="km" creationDate="2024-08-02 23:59:59 +0000" startDate="2024-08-02 00:00:00 +0000" endDate="2024-08-02 23:59:59 +0000" value="7.9"/>
+ <Record type="HKQuantityTypeIdentifierDistanceWalkingRunning" sourceName="iPhone" sourceVersion="18.0.1" unit="km" creationDate="2024-08-03 23:59:59 +0000" startDate="2024-08-03 00:00:00 +0000" endDate="2024-08-03 23:59:59 +0000" value="5.8"/>
+ <Record type="HKQuantityTypeIdentifierDistanceWalkingRunning" sourceName="iPhone" sourceVersion="18.0.1" unit="km" creationDate="2024-08-04 23:59:59 +0000" startDate="2024-08-04 00:00:00 +0000" endDate="2024-08-04 23:59:59 +0000" value="8.3"/>
+ <Record type="HKQuantityTypeIdentifierDistanceWalkingRunning" sourceName="iPhone" sourceVersion="18.0.1" unit="km" creationDate="2024-08-05 23:59:59 +0000" startDate="2024-08-05 00:00:00 +0000" endDate="2024-08-05 23:59:59 +0000" value="7.1"/>
+
+ <!-- Blood Oxygen Data -->
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" sourceName="Apple Watch" sourceVersion="10.1" unit="%" creationDate="2024-08-01 12:30:00 +0000" startDate="2024-08-01 12:30:00 +0000" endDate="2024-08-01 12:30:00 +0000" value="98"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" sourceName="Apple Watch" sourceVersion="10.1" unit="%" creationDate="2024-08-02 13:15:00 +0000" startDate="2024-08-02 13:15:00 +0000" endDate="2024-08-02 13:15:00 +0000" value="97"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" sourceName="Apple Watch" sourceVersion="10.1" unit="%" creationDate="2024-08-03 14:20:00 +0000" startDate="2024-08-03 14:20:00 +0000" endDate="2024-08-03 14:20:00 +0000" value="99"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" sourceName="Apple Watch" sourceVersion="10.1" unit="%" creationDate="2024-08-04 11:45:00 +0000" startDate="2024-08-04 11:45:00 +0000" endDate="2024-08-04 11:45:00 +0000" value="98"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" sourceName="Apple Watch" sourceVersion="10.1" unit="%" creationDate="2024-08-05 15:30:00 +0000" startDate="2024-08-05 15:30:00 +0000" endDate="2024-08-05 15:30:00 +0000" value="97"/>
+
+</HealthData>

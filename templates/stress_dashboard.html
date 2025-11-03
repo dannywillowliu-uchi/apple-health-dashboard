@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Early Warning Stress Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .alert-critical { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .metric-card {
+            transition: all 0.3s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .status-normal { border-left: 4px solid #10B981; }
+        .status-warning { border-left: 4px solid #F59E0B; }
+        .status-critical { border-left: 4px solid #EF4444; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <nav class="bg-gradient-to-r from-red-600 to-orange-600 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-heartbeat text-3xl mr-3"></i>
+                    <h1 class="text-2xl font-bold">Early Warning Stress Dashboard</h1>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="/upload" class="px-4 py-2 bg-white bg-opacity-20 rounded hover:bg-opacity-30 transition">
+                        <i class="fas fa-upload mr-2"></i>Upload Data
+                    </a>
+                    <button onclick="location.reload()" class="px-4 py-2 bg-white bg-opacity-20 rounded hover:bg-opacity-30 transition">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Timeframe Selector -->
+        <div class="mb-6">
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-gray-900">
+                        <i class="fas fa-calendar-alt mr-2 text-blue-600"></i>Time Period
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="/" class="px-3 py-1 rounded-full text-sm font-medium {% if not days_filter %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} transition">
+                            All Time
+                        </a>
+                        <a href="/?days=7" class="px-3 py-1 rounded-full text-sm font-medium {% if days_filter == 7 %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} transition">
+                            Last 7 Days
+                        </a>
+                        <a href="/?days=14" class="px-3 py-1 rounded-full text-sm font-medium {% if days_filter == 14 %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} transition">
+                            Last 2 Weeks
+                        </a>
+                        <a href="/?days=30" class="px-3 py-1 rounded-full text-sm font-medium {% if days_filter == 30 %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} transition">
+                            Last 30 Days
+                        </a>
+                        <a href="/?days=60" class="px-3 py-1 rounded-full text-sm font-medium {% if days_filter == 60 %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} transition">
+                            Last 60 Days
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="mb-4 p-4 rounded-md {% if category == 'error' %}bg-red-100 text-red-700{% elif category == 'warning' %}bg-yellow-100 text-yellow-700{% else %}bg-green-100 text-green-700{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Summary Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-blue-500">
+                        <i class="fas fa-chart-line text-3xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-500 text-sm">Total Metrics</p>
+                        <p class="text-3xl font-bold">{{ data.summary.total_metrics }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-{% if data.alerts|length > 0 %}red{% else %}green{% endif %}-500">
+                        <i class="fas fa-exclamation-triangle text-3xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-500 text-sm">Active Alerts</p>
+                        <p class="text-3xl font-bold">{{ data.alerts|length }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="text-purple-500">
+                        <i class="fas fa-calendar text-3xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-500 text-sm">Data Range</p>
+                        <p class="text-sm font-semibold">{{ data.summary.date_range or 'No data' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Alerts -->
+        {% if data.alerts %}
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>
+                Active Alerts
+            </h2>
+            <div class="space-y-4">
+                {% for alert in data.alerts %}
+                <div class="bg-white rounded-lg shadow-lg p-6 {% if alert.type == 'critical' %}alert-critical border-l-4 border-red-500{% else %}border-l-4 border-yellow-500{% endif %}">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold {% if alert.type == 'critical' %}text-red-700{% else %}text-yellow-700{% endif %}">
+                                <i class="fas fa-{% if alert.type == 'critical' %}times-circle{% else %}exclamation-circle{% endif %} mr-2"></i>
+                                {{ alert.metric }}: {{ alert.message }}
+                            </h3>
+                            <p class="text-gray-600 mt-2">{{ alert.details }}</p>
+                            <p class="text-sm text-gray-500 mt-2">
+                                <i class="fas fa-lightbulb mr-1"></i>
+                                <strong>Recommendation:</strong> {{ alert.recommendation }}
+                            </p>
+                        </div>
+                        <div class="ml-4 text-sm text-gray-500">
+                            {{ alert.date }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Metrics Overview -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-tachometer-alt text-blue-500 mr-2"></i>
+                Current Status
+            </h2>
+
+            {% if data.metrics %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for metric_name, metric_data in data.metrics.items() %}
+                <div class="metric-card bg-white rounded-lg shadow p-6 status-{{ metric_data.status }}">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            {% if metric_name == 'hrv' %}
+                                <i class="fas fa-heart text-purple-500 mr-2"></i>Heart Rate Variability
+                            {% elif metric_name == 'resting_heart_rate' %}
+                                <i class="fas fa-heartbeat text-red-500 mr-2"></i>Resting Heart Rate
+                            {% elif metric_name == 'temp_deviation' %}
+                                <i class="fas fa-thermometer-half text-orange-500 mr-2"></i>Body Temperature
+                            {% elif metric_name == 'sleep_efficiency' %}
+                                <i class="fas fa-bed text-indigo-500 mr-2"></i>Sleep Efficiency
+                            {% else %}
+                                <i class="fas fa-chart-line text-blue-500 mr-2"></i>{{ metric_name.replace('_', ' ').title() }}
+                            {% endif %}
+                        </h3>
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full
+                            {% if metric_data.status == 'critical' %}bg-red-100 text-red-800
+                            {% elif metric_data.status == 'warning' %}bg-yellow-100 text-yellow-800
+                            {% else %}bg-green-100 text-green-800{% endif %}">
+                            {{ metric_data.status.upper() }}
+                        </span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Current Value:</span>
+                            <span class="font-bold">
+                                {{ "%.1f"|format(metric_data.current) }}
+                                {% if metric_name == 'hrv' %}ms
+                                {% elif 'heart_rate' in metric_name %}bpm
+                                {% elif 'temp' in metric_name %}°C
+                                {% elif 'efficiency' in metric_name %}%
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">7-Day Median:</span>
+                            <span class="font-semibold">
+                                {{ "%.1f"|format(metric_data.current_7d) }}
+                                {% if metric_name == 'hrv' %}ms
+                                {% elif 'heart_rate' in metric_name %}bpm
+                                {% elif 'temp' in metric_name %}°C
+                                {% elif 'efficiency' in metric_name %}%
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        {% if metric_data.baseline %}
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">28-Day Baseline:</span>
+                            <span class="text-gray-700">
+                                {{ "%.1f"|format(metric_data.baseline) }}
+                                {% if metric_name == 'hrv' %}ms
+                                {% elif 'heart_rate' in metric_name %}bpm
+                                {% elif 'temp' in metric_name %}°C
+                                {% elif 'efficiency' in metric_name %}%
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <!-- Deviation from baseline -->
+                        {% set deviation = ((metric_data.current_7d - metric_data.baseline) / metric_data.baseline * 100) %}
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">vs Baseline:</span>
+                            <span class="font-semibold {% if deviation > 5 or (metric_name == 'hrv' and deviation < -5) %}text-red-600{% elif deviation < -5 or (metric_name == 'hrv' and deviation > 5) %}text-green-600{% else %}text-gray-600{% endif %}">
+                                {% if deviation > 0 %}+{% endif %}{{ "%.1f"|format(deviation) }}%
+                            </span>
+                        </div>
+                        {% endif %}
+
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">Latest:</span>
+                            <span class="text-gray-500">{{ metric_data.latest_date }}</span>
+                        </div>
+
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">Total Days:</span>
+                            <span class="text-gray-500">{{ metric_data.total_days }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <!-- No data state -->
+            <div class="bg-white rounded-lg shadow p-8 text-center">
+                <i class="fas fa-upload text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">No Health Data Found</h3>
+                <p class="text-gray-500 mb-6">Upload your Apple Health and Oura data to start monitoring</p>
+                <a href="/upload" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-upload mr-2"></i>
+                    Upload Your Data
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                How to Use This Dashboard
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-2">📱 Apple Health Data</h3>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li>• Export: Health app → Profile → Export All Health Data</li>
+                        <li>• Convert ZIP to CSV (use Health Auto Export app)</li>
+                        <li>• Upload: HRV, Resting Heart Rate, Sleep data</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-2">💍 Oura Ring Data</h3>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li>• Oura app → Settings → Export Data → CSV</li>
+                        <li>• Choose last 90-180 days</li>
+                        <li>• Upload: daily_summary.csv file</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-6 p-4 bg-yellow-50 rounded-lg">
+                <h4 class="font-semibold text-yellow-800 mb-2">Early Warning Signals</h4>
+                <div class="text-sm text-yellow-700 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <strong>HRV Drop:</strong> >8% below 28-day baseline
+                    </div>
+                    <div>
+                        <strong>Temperature Rise:</strong> >0.3°C above baseline
+                    </div>
+                    <div>
+                        <strong>RHR Increase:</strong> >8% above baseline
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-300">
+                <i class="fas fa-shield-alt mr-2"></i>
+                100% Local Processing - Your health data never leaves your device
+            </p>
+            <p class="text-sm text-gray-400 mt-2">
+                Last updated: {{ data.summary.last_updated }}
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Auto-refresh every 5 minutes
+        setTimeout(() => {
+            location.reload();
+        }, 300000);
+    </script>
+</body>
+</html>

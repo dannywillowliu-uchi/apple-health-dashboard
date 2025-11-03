@@ -1,0 +1,62 @@
+[
+  {
+    "date": "2023-03-15",
+    "name": "Started New Job",
+    "category": "stress",
+    "description": "Changed careers to a more demanding position with longer hours"
+  },
+  {
+    "date": "2023-06-01",
+    "name": "Vacation in Europe",
+    "category": "lifestyle",
+    "description": "Two-week relaxing vacation in Mediterranean countries"
+  },
+  {
+    "date": "2023-08-10",
+    "name": "Marathon Training Start",
+    "category": "exercise",
+    "description": "Began intensive 16-week marathon training program"
+  },
+  {
+    "date": "2023-10-15",
+    "name": "Flu Illness",
+    "category": "medical",
+    "description": "Had influenza for one week with high fever"
+  },
+  {
+    "date": "2023-12-01",
+    "name": "Moved House",
+    "category": "stress",
+    "description": "Relocated to new city, significant life change"
+  },
+  {
+    "date": "2024-01-20",
+    "name": "Started Meditation Practice",
+    "category": "lifestyle",
+    "description": "Began daily 20-minute mindfulness meditation routine"
+  },
+  {
+    "date": "2024-03-05",
+    "name": "Minor Surgery",
+    "category": "medical",
+    "description": "Outpatient procedure with 2-week recovery period"
+  },
+  {
+    "date": "2024-05-10",
+    "name": "Started Gym Membership",
+    "category": "exercise",
+    "description": "Joined local gym and began strength training program"
+  },
+  {
+    "date": "2024-07-15",
+    "name": "Family Emergency",
+    "category": "stress",
+    "description": "Stressful family situation requiring travel and time off work"
+  },
+  {
+    "date": "2024-09-01",
+    "name": "Diet Change",
+    "category": "lifestyle",
+    "description": "Switched to Mediterranean diet for health improvement"
+  }
+]

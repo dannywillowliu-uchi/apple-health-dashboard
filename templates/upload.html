@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Health Data - Stress Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .upload-area {
+            border: 2px dashed #cbd5e0;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #4299e1;
+            background-color: #ebf8ff;
+        }
+        .upload-area.dragover {
+            border-color: #3182ce;
+            background-color: #bee3f8;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <nav class="bg-gradient-to-r from-red-600 to-orange-600 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-upload text-3xl mr-3"></i>
+                    <h1 class="text-2xl font-bold">Upload Health Data</h1>
+                </div>
+                <a href="/" class="px-4 py-2 bg-white bg-opacity-20 rounded hover:bg-opacity-30 transition">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Upload Form -->
+        <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">
+                <i class="fas fa-cloud-upload-alt text-blue-500 mr-2"></i>
+                Upload Your Health Data
+            </h2>
+
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                <div class="upload-area rounded-lg p-8 text-center mb-6" id="uploadArea">
+                    <i class="fas fa-file-upload text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">Drop files here or click to browse</h3>
+                    <p class="text-gray-500 mb-4">Support for Apple Health CSV/XML/ZIP, Oura Ring CSV files</p>
+
+                    <input type="file" id="fileInput" name="file1" accept=".csv,.xml,.zip" multiple class="hidden">
+                    <input type="file" name="file2" accept=".csv" class="hidden">
+                    <input type="file" name="file3" accept=".csv" class="hidden">
+                    <input type="file" name="file4" accept=".csv" class="hidden">
+                    <input type="file" name="file5" accept=".csv" class="hidden">
+
+                    <button type="button" onclick="document.getElementById('fileInput').click()"
+                            class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-folder-open mr-2"></i>
+                        Choose Files
+                    </button>
+                </div>
+
+                <div id="fileList" class="mb-6"></div>
+
+                <button type="submit" id="uploadBtn"
+                        class="w-full py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold disabled:bg-gray-400">
+                    <i class="fas fa-upload mr-2"></i>
+                    Upload and Process Data
+                </button>
+            </form>
+        </div>
+
+        <!-- Instructions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Apple Health Instructions -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">
+                    <i class="fas fa-mobile-alt text-blue-500 mr-2"></i>
+                    Apple Health Export
+                </h3>
+
+                <div class="space-y-4">
+                    <!-- Option 0: Direct XML Upload (NEW!) -->
+                    <div class="p-4 bg-blue-50 rounded-lg mb-4 border-2 border-blue-200">
+                        <h4 class="font-bold text-blue-800 mb-2">DIRECT XML UPLOAD (No conversion needed!)</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-start">
+                                <span class="bg-blue-100 text-blue-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">1</span>
+                                <div>
+                                    <p class="font-semibold">Export from iPhone Health App</p>
+                                    <p class="text-sm text-gray-600">Health app → Profile (top-right) → Export All Health Data</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="bg-blue-100 text-blue-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">2</span>
+                                <div>
+                                    <p class="font-semibold">Upload ZIP File Directly Here</p>
+                                    <p class="text-sm text-gray-600">
+                                        No conversion needed! Our dashboard now reads Apple Health XML directly.<br>
+                                        <strong>Just drag and drop the ZIP file below.</strong>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Option 1: Easy App Method -->
+                    <div class="p-4 bg-green-50 rounded-lg mb-4">
+                        <h4 class="font-bold text-green-800 mb-2">ALTERNATIVE: Health Auto Export App</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-start">
+                                <span class="bg-green-100 text-green-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">1</span>
+                                <div>
+                                    <p class="font-semibold">Download "Health Auto Export" App</p>
+                                    <p class="text-sm text-gray-600">Free iOS app that directly exports CSV files from Health app</p>
+                                    <a href="https://apps.apple.com/us/app/health-auto-export-json-csv/id1115567069"
+                                       target="_blank" class="text-blue-600 hover:underline text-sm">
+                                        Download from App Store
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="bg-green-100 text-green-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">2</span>
+                                <div>
+                                    <p class="font-semibold">Export Key Metrics as CSV</p>
+                                    <p class="text-sm text-gray-600">
+                                        Select these metrics in the app:<br>
+                                        • Heart Rate Variability<br>
+                                        • Resting Heart Rate<br>
+                                        • Sleep Analysis<br>
+                                        • Choose "CSV" format → Export to Files
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="bg-green-100 text-green-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">3</span>
+                                <div>
+                                    <p class="font-semibold">Upload CSV Files Here</p>
+                                    <p class="text-sm text-gray-600">Drag and drop the CSV files to this page</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Option 2: Manual Export -->
+                    <div class="border-t pt-4">
+                        <h4 class="font-bold text-gray-800 mb-2">MANUAL METHOD (Alternative)</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-start">
+                                <span class="bg-blue-100 text-blue-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">1</span>
+                                <div>
+                                    <p class="font-semibold">Export from Health App</p>
+                                    <p class="text-sm text-gray-600">
+                                        Health app → Profile (top-right) → Export All Health Data<br>
+                                        <em>This creates a ZIP file with XML data</em>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="bg-blue-100 text-blue-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">2</span>
+                                <div>
+                                    <p class="font-semibold">Convert XML to CSV</p>
+                                    <p class="text-sm text-gray-600">
+                                        Use online converter:
+                                        <a href="https://www.ericwolter.com/projects/apple-health-export/"
+                                           target="_blank" class="text-blue-600 hover:underline">
+                                            ericwolter.com converter
+                                        </a><br>
+                                        <em>100% private - processes locally in your browser</em>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="bg-blue-100 text-blue-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">3</span>
+                                <div>
+                                    <p class="font-semibold">Download Key CSV Files</p>
+                                    <p class="text-sm text-gray-600">
+                                        Look for: HeartRateVariability.csv, RestingHeartRate.csv, SleepAnalysis.csv
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 p-3 bg-blue-50 rounded">
+                    <p class="text-sm text-blue-700">
+                        <i class="fas fa-lightbulb mr-1"></i>
+                        <strong>Pro Tip:</strong> You need at least 30 days of data for meaningful stress detection. More data = better baselines!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Oura Instructions -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">
+                    <i class="fas fa-ring text-purple-500 mr-2"></i>
+                    Oura Ring Export
+                </h3>
+
+                <div class="space-y-4">
+                    <div class="flex items-start">
+                        <span class="bg-purple-100 text-purple-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">1</span>
+                        <div>
+                            <p class="font-semibold">Open Oura App</p>
+                            <p class="text-sm text-gray-600">Navigate to Settings → Data Export</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <span class="bg-purple-100 text-purple-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">2</span>
+                        <div>
+                            <p class="font-semibold">Select Date Range</p>
+                            <p class="text-sm text-gray-600">Choose last 90-180 days for good baseline calculation</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <span class="bg-purple-100 text-purple-800 text-sm font-semibold px-2 py-1 rounded mr-3 mt-1">3</span>
+                        <div>
+                            <p class="font-semibold">Download CSV</p>
+                            <p class="text-sm text-gray-600">
+                                Export as CSV format<br>
+                                Upload the <code>daily_summary.csv</code> file
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 p-3 bg-purple-50 rounded">
+                    <p class="text-sm text-purple-700">
+                        <i class="fas fa-thermometer-half mr-1"></i>
+                        <strong>Key Metric:</strong> Temperature deviation is crucial for early illness detection
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expected Files -->
+        <div class="mt-8 bg-white rounded-lg shadow p-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fas fa-file-csv text-green-500 mr-2"></i>
+                Expected File Names
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Apple Health Files:</h4>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li><code class="bg-blue-100 px-2 py-1 rounded">export.zip</code> ← Direct upload (NEW!)</li>
+                        <li><code class="bg-blue-100 px-2 py-1 rounded">export.xml</code> ← Direct upload</li>
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">HeartRateVariability.csv</code></li>
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">RestingHeartRate.csv</code></li>
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">SleepAnalysis.csv</code></li>
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">RespiratoryRate.csv</code></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Oura Ring CSV Files:</h4>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">daily_summary.csv</code></li>
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">oura_data.csv</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-4 p-4 bg-yellow-50 rounded-lg">
+                <p class="text-sm text-yellow-700">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <strong>Note:</strong> File names are auto-detected. The system will identify your data based on content and filename patterns.
+                </p>
+            </div>
+        </div>
+
+        <!-- Privacy Notice -->
+        <div class="mt-8 bg-green-50 rounded-lg p-6">
+            <h3 class="text-lg font-bold text-green-800 mb-2">
+                <i class="fas fa-shield-alt mr-2"></i>
+                Privacy & Security
+            </h3>
+            <ul class="text-sm text-green-700 space-y-1">
+                <li>• <strong>100% Local Processing:</strong> Your data never leaves your device</li>
+                <li>• <strong>No Cloud Storage:</strong> Files are processed locally and can be deleted anytime</li>
+                <li>• <strong>No External APIs:</strong> No data transmission to third parties</li>
+                <li>• <strong>Open Source:</strong> Full code transparency for security verification</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // File upload handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        let selectedFiles = [];
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            selectedFiles = Array.from(files);
+            displayFileList();
+        }
+
+        function displayFileList() {
+            if (selectedFiles.length === 0) {
+                fileList.innerHTML = '';
+                uploadBtn.disabled = true;
+                return;
+            }
+
+            uploadBtn.disabled = false;
+
+            fileList.innerHTML = '<h4 class="font-semibold text-gray-800 mb-2">Selected Files:</h4>';
+
+            selectedFiles.forEach((file, index) => {
+                const fileDiv = document.createElement('div');
+                fileDiv.className = 'flex items-center justify-between bg-gray-50 p-3 rounded mb-2';
+
+                fileDiv.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas fa-file-csv text-green-500 mr-2"></i>
+                        <span class="font-medium">${file.name}</span>
+                        <span class="text-sm text-gray-500 ml-2">(${(file.size / 1024).toFixed(1)} KB)</span>
+                    </div>
+                    <button type="button" onclick="removeFile(${index})" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+
+                fileList.appendChild(fileDiv);
+            });
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            displayFileList();
+        }
+
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            if (selectedFiles.length === 0) {
+                e.preventDefault();
+                alert('Please select at least one file to upload.');
+                return;
+            }
+
+            // Add files to form
+            const formData = new FormData();
+            selectedFiles.forEach((file, index) => {
+                formData.append(`file${index + 1}`, file);
+            });
+
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+            uploadBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+{
+  "heart_rate_variability": {
+    "low": 40,
+    "moderate": 50,
+    "good": 60,
+    "excellent": 70,
+    "description": "Heart Rate Variability thresholds in milliseconds"
+  },
+  "resting_heart_rate": {
+    "athletic": 60,
+    "normal": 70,
+    "elevated": 80,
+    "high": 90,
+    "description": "Resting Heart Rate thresholds in beats per minute"
+  },
+  "vo2_max": {
+    "male": {
+      "20-29": {
+        "poor": 35,
+        "fair": 40,
+        "good": 45,
+        "excellent": 50
+      },
+      "30-39": {
+        "poor": 33,
+        "fair": 38,
+        "good": 43,
+        "excellent": 48
+      },
+      "40-49": {
+        "poor": 31,
+        "fair": 36,
+        "good": 41,
+        "excellent": 46
+      },
+      "50-59": {
+        "poor": 29,
+        "fair": 34,
+        "good": 39,
+        "excellent": 44
+      },
+      "60+": {
+        "poor": 27,
+        "fair": 32,
+        "good": 37,
+        "excellent": 42
+      }
+    },
+    "female": {
+      "20-29": {
+        "poor": 30,
+        "fair": 35,
+        "good": 40,
+        "excellent": 45
+      },
+      "30-39": {
+        "poor": 28,
+        "fair": 33,
+        "good": 38,
+        "excellent": 43
+      },
+      "40-49": {
+        "poor": 26,
+        "fair": 31,
+        "good": 36,
+        "excellent": 41
+      },
+      "50-59": {
+        "poor": 24,
+        "fair": 29,
+        "good": 34,
+        "excellent": 39
+      },
+      "60+": {
+        "poor": 22,
+        "fair": 27,
+        "good": 32,
+        "excellent": 37
+      }
+    },
+    "description": "VO2 Max thresholds in mL/kg/min by age and gender"
+  },
+  "blood_oxygen": {
+    "normal": 95,
+    "low": 90,
+    "critical": 85,
+    "description": "Blood oxygen saturation thresholds in percentage"
+  },
+  "exercise_time": {
+    "weekly_minimum": 150,
+    "weekly_optimal": 300,
+    "daily_minimum": 21.4,
+    "daily_optimal": 42.9,
+    "description": "Exercise time thresholds in minutes (WHO recommendations)"
+  },
+  "steps": {
+    "sedentary": 5000,
+    "low_active": 7500,
+    "active": 10000,
+    "very_active": 12500,
+    "description": "Daily step count thresholds"
+  },
+  "sleep_duration": {
+    "insufficient": 6,
+    "minimum": 7,
+    "optimal": 8,
+    "maximum": 9,
+    "excessive": 10,
+    "description": "Sleep duration thresholds in hours for adults"
+  },
+  "respiratory_rate": {
+    "low": 12,
+    "normal_min": 12,
+    "normal_max": 20,
+    "elevated": 25,
+    "description": "Respiratory rate thresholds in breaths per minute"
+  },
+  "walking_heart_rate": {
+    "low_intensity": 100,
+    "moderate_intensity": 130,
+    "vigorous_intensity": 150,
+    "description": "Walking heart rate intensity zones in beats per minute"
+  },
+  "environmental_noise": {
+    "safe": 70,
+    "moderate": 85,
+    "harmful": 90,
+    "dangerous": 100,
+    "description": "Environmental noise exposure thresholds in decibels"
+  },
+  "active_energy": {
+    "sedentary": 200,
+    "low_active": 400,
+    "active": 600,
+    "very_active": 800,
+    "description": "Daily active energy expenditure thresholds in kcal"
+  },
+  "basal_energy": {
+    "male": {
+      "20-29": 1800,
+      "30-39": 1700,
+      "40-49": 1600,
+      "50-59": 1500,
+      "60+": 1400
+    },
+    "female": {
+      "20-29": 1400,
+      "30-39": 1350,
+      "40-49": 1300,
+      "50-59": 1250,
+      "60+": 1200
+    },
+    "description": "Basal metabolic rate thresholds in kcal/day by age and gender"
+  },
+  "time_in_daylight": {
+    "insufficient": 30,
+    "minimum": 60,
+    "optimal": 120,
+    "excellent": 180,
+    "description": "Daily daylight exposure thresholds in minutes"
+  }
+}

@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Health Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .metric-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .insight-critical { border-left: 4px solid #ef4444; }
+        .insight-warning { border-left: 4px solid #f59e0b; }
+        .insight-positive { border-left: 4px solid #10b981; }
+        .insight-info { border-left: 4px solid #3b82f6; }
+        .trend-up { color: #10b981; }
+        .trend-down { color: #ef4444; }
+        .trend-stable { color: #6b7280; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">Apple Health Analytics Dashboard</h1>
+            <p class="text-gray-600">Comprehensive health data analysis based on medical-grade analytics</p>
+
+            <div class="mt-4 flex flex-wrap gap-4">
+                <a href="/upload" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                    Upload Health Data
+                </a>
+                <a href="/clear_data" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
+                   onclick="return confirm('Are you sure you want to clear all data?')">
+                    Clear Data
+                </a>
+                <button onclick="refreshInsights()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                    Refresh Analysis
+                </button>
+            </div>
+
+            {% if not no_data %}
+            <!-- Analysis Period Selection -->
+            <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                <h3 class="text-lg font-semibold mb-3">Analysis Period</h3>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="changeTimeframe(null)" class="px-3 py-1 rounded-full {% if not selected_days %}bg-blue-600 text-white{% else %}bg-white text-gray-700 hover:bg-gray-100{% endif %} border" id="btn-all">
+                        All Time
+                    </button>
+                    <button onclick="changeTimeframe(7)" class="px-3 py-1 rounded-full {% if selected_days == 7 %}bg-blue-600 text-white{% else %}bg-white text-gray-700 hover:bg-gray-100{% endif %} border" id="btn-7">
+                        Last 7 Days
+                    </button>
+                    <button onclick="changeTimeframe(14)" class="px-3 py-1 rounded-full {% if selected_days == 14 %}bg-blue-600 text-white{% else %}bg-white text-gray-700 hover:bg-gray-100{% endif %} border" id="btn-14">
+                        Last 14 Days
+                    </button>
+                    <button onclick="changeTimeframe(30)" class="px-3 py-1 rounded-full {% if selected_days == 30 %}bg-blue-600 text-white{% else %}bg-white text-gray-700 hover:bg-gray-100{% endif %} border" id="btn-30">
+                        Last 30 Days
+                    </button>
+                    <button onclick="changeTimeframe(60)" class="px-3 py-1 rounded-full {% if selected_days == 60 %}bg-blue-600 text-white{% else %}bg-white text-gray-700 hover:bg-gray-100{% endif %} border" id="btn-60">
+                        Last 60 Days
+                    </button>
+                    <button onclick="changeTimeframe(90)" class="px-3 py-1 rounded-full {% if selected_days == 90 %}bg-blue-600 text-white{% else %}bg-white text-gray-700 hover:bg-gray-100{% endif %} border" id="btn-90">
+                        Last 90 Days
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if no_data %}
+        <!-- No Data State -->
+        <div class="bg-white rounded-lg shadow p-8 text-center">
+            <div class="text-6xl text-gray-300 mb-4">📊</div>
+            <h2 class="text-2xl font-semibold text-gray-900 mb-4">No Health Data Available</h2>
+            <p class="text-gray-600 mb-6">Upload your Apple Health export or CSV files to begin analysis.</p>
+
+            <div class="bg-blue-50 rounded-lg p-6 mb-6">
+                <h3 class="font-semibold text-blue-900 mb-3">Supported Health Metrics:</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 text-sm text-blue-800">
+                    {% for metric in supported_metrics %}
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-400 rounded-full mr-2"></span>
+                        {{ metric.replace('_', ' ').title() }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <a href="/upload" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition inline-block">
+                Get Started - Upload Health Data
+            </a>
+        </div>
+        {% else %}
+
+        <!-- Executive Summary -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Executive Summary</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-blue-600">{{ health_data|length }}</div>
+                    <div class="text-sm text-gray-600">Metrics Analyzed</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-green-600" id="total-records">-</div>
+                    <div class="text-sm text-gray-600">Total Records</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-purple-600" id="date-range">-</div>
+                    <div class="text-sm text-gray-600">Analysis Period</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-orange-600" id="insights-count">-</div>
+                    <div class="text-sm text-gray-600">Health Insights</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics Dashboard -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Key Metrics Dashboard</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="metrics-grid">
+                <!-- Metrics will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Trend Analysis Charts -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Trend Analysis</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                    <canvas id="trend-chart" width="400" height="200"></canvas>
+                </div>
+                <div>
+                    <canvas id="correlation-chart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Insights -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Health Insights</h2>
+            <div id="insights-container">
+                <div class="text-center text-gray-500 py-8">
+                    <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+                    Loading insights...
+                </div>
+            </div>
+        </div>
+
+        <!-- Anomaly Detection -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Anomaly Detection</h2>
+            <div id="anomalies-container">
+                <!-- Anomalies will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Correlation Analysis -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Correlation Analysis</h2>
+            <div id="correlation-matrix">
+                <!-- Correlation matrix will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Monthly Statistics -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-2xl font-semibold mb-4">Monthly Statistics</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full table-auto">
+                    <thead>
+                        <tr class="bg-gray-50">
+                            <th class="px-4 py-2 text-left">Metric</th>
+                            <th class="px-4 py-2 text-left">Mean</th>
+                            <th class="px-4 py-2 text-left">Median</th>
+                            <th class="px-4 py-2 text-left">Std Dev</th>
+                            <th class="px-4 py-2 text-left">Min</th>
+                            <th class="px-4 py-2 text-left">Max</th>
+                            <th class="px-4 py-2 text-left">Trend</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stats-table">
+                        <!-- Statistics will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        let healthData = {};
+        let analysisResults = {};
+        let charts = {};
+
+        // Load data and initialize dashboard
+        async function loadData() {
+            try {
+                // Get current timeframe from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const days = urlParams.get('days');
+                const dataUrl = days ? `/api/data?days=${days}` : '/api/data';
+
+                console.log('Fetching data from:', dataUrl);
+                const response = await fetch(dataUrl);
+                const data = await response.json();
+                healthData = data.health_data;
+                analysisResults = data.analysis_results;
+
+                console.log('Loaded health data:', Object.keys(healthData));
+
+                try { updateExecutiveSummary(); } catch(e) { console.error('updateExecutiveSummary failed:', e); }
+                try { renderMetricsCards(); } catch(e) { console.error('renderMetricsCards failed:', e); }
+                try { renderCharts(); } catch(e) { console.error('renderCharts failed:', e); }
+                try { renderStatsTable(); } catch(e) { console.error('renderStatsTable failed:', e); }
+                try { renderAnomalies(); } catch(e) { console.error('renderAnomalies failed:', e); }
+                try { renderCorrelationMatrix(); } catch(e) { console.error('renderCorrelationMatrix failed:', e); }
+                try { loadInsights(); } catch(e) { console.error('loadInsights failed:', e); }
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        function updateExecutiveSummary() {
+            let totalRecords = 0;
+            let dateRange = '';
+
+            for (const metric in healthData) {
+                totalRecords += healthData[metric].values.length;
+            }
+
+            // Calculate overall date range
+            let allDates = [];
+            for (const metric in healthData) {
+                allDates = allDates.concat(healthData[metric].dates);
+            }
+
+            if (allDates.length > 0) {
+                allDates.sort();
+                const startDate = new Date(allDates[0]).toLocaleDateString();
+                const endDate = new Date(allDates[allDates.length - 1]).toLocaleDateString();
+                dateRange = `${startDate} - ${endDate}`;
+            }
+
+            document.getElementById('total-records').textContent = totalRecords.toLocaleString();
+            document.getElementById('date-range').textContent = dateRange;
+        }
+
+        function renderMetricsCards() {
+            const grid = document.getElementById('metrics-grid');
+            grid.innerHTML = '';
+
+            for (const metric in healthData) {
+                const metricData = healthData[metric];
+                const analysis = analysisResults[metric];
+
+                if (!analysis) continue;
+
+                const card = createMetricCard(metric, metricData, analysis);
+                grid.appendChild(card);
+            }
+        }
+
+        function createMetricCard(metric, data, analysis) {
+            const card = document.createElement('div');
+            card.className = 'metric-card bg-white rounded-lg shadow p-6';
+
+            const stats = analysis.summary_stats;
+            const trend = analysis.trend;
+
+            const trendIcon = trend.trend_direction === 'increasing' ? '↗' :
+                             trend.trend_direction === 'decreasing' ? '↘' : '→';
+            const trendClass = trend.trend_direction === 'increasing' ? 'trend-up' :
+                              trend.trend_direction === 'decreasing' ? 'trend-down' : 'trend-stable';
+
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="font-semibold text-gray-900">${metric.replace(/_/g, ' ').toUpperCase()}</h3>
+                    <span class="${trendClass} text-xl">${trendIcon}</span>
+                </div>
+                <div class="text-3xl font-bold text-gray-900 mb-2">${stats.mean.toFixed(1)}</div>
+                <div class="text-sm text-gray-600 mb-3">
+                    Range: ${stats.min.toFixed(1)} - ${stats.max.toFixed(1)}
+                </div>
+                <div class="flex justify-between text-xs text-gray-500">
+                    <span>Median: ${stats.median.toFixed(1)}</span>
+                    <span>Records: ${stats.count}</span>
+                </div>
+                <div class="mt-2 text-xs ${trendClass}">
+                    R² = ${trend.r_squared.toFixed(3)}
+                </div>
+            `;
+
+            return card;
+        }
+
+        function renderCharts() {
+            // Destroy existing charts
+            if (charts.trend) {
+                charts.trend.destroy();
+            }
+            if (charts.correlation) {
+                charts.correlation.destroy();
+            }
+
+            // Get all available metrics
+            const availableMetrics = Object.keys(healthData).filter(metric =>
+                healthData[metric] && healthData[metric].values.length > 0
+            );
+
+            if (availableMetrics.length === 0) {
+                document.getElementById('trend-chart').getContext('2d').clearRect(0, 0, 400, 200);
+                return;
+            }
+
+            // Render main trend chart with the metric that has most data
+            const trendCtx = document.getElementById('trend-chart').getContext('2d');
+            let bestMetric = availableMetrics[0];
+            let maxDataPoints = 0;
+
+            for (const metric of availableMetrics) {
+                if (healthData[metric].values.length > maxDataPoints) {
+                    maxDataPoints = healthData[metric].values.length;
+                    bestMetric = metric;
+                }
+            }
+
+            const data = healthData[bestMetric];
+            const metricDisplayName = bestMetric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+            charts.trend = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: data.dates,
+                    datasets: [{
+                        label: metricDisplayName,
+                        data: data.values,
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `${metricDisplayName} Over Time`
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        },
+                        y: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Value'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Render comparison chart if we have multiple metrics
+            const corrCtx = document.getElementById('correlation-chart').getContext('2d');
+            if (availableMetrics.length > 1) {
+                const colors = ['rgb(59, 130, 246)', 'rgb(16, 185, 129)', 'rgb(245, 158, 11)', 'rgb(239, 68, 68)'];
+                const datasets = availableMetrics.slice(0, 4).map((metric, index) => {
+                    const metricName = metric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                    return {
+                        label: metricName,
+                        data: healthData[metric].values,
+                        borderColor: colors[index],
+                        backgroundColor: colors[index] + '20',
+                        tension: 0.4
+                    };
+                });
+
+                charts.correlation = new Chart(corrCtx, {
+                    type: 'line',
+                    data: {
+                        labels: data.dates, // Use same dates as main chart
+                        datasets: datasets
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Multi-Metric Comparison'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Date'
+                                }
+                            },
+                            y: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Normalized Values'
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Show message if only one metric
+                corrCtx.font = '16px Arial';
+                corrCtx.fillStyle = '#6B7280';
+                corrCtx.textAlign = 'center';
+                corrCtx.fillText('Upload more metrics for comparison', 200, 100);
+            }
+        }
+
+        function renderStatsTable() {
+            const tbody = document.getElementById('stats-table');
+            tbody.innerHTML = '';
+
+            for (const metric in analysisResults) {
+                if (metric === 'correlations') continue;
+
+                const analysis = analysisResults[metric];
+                const stats = analysis.summary_stats;
+                const trend = analysis.trend;
+
+                const row = document.createElement('tr');
+                row.className = 'border-b';
+
+                const trendIcon = trend.trend_direction === 'increasing' ? '↗' :
+                                 trend.trend_direction === 'decreasing' ? '↘' : '→';
+                const trendClass = trend.trend_direction === 'increasing' ? 'text-green-600' :
+                                  trend.trend_direction === 'decreasing' ? 'text-red-600' : 'text-gray-600';
+
+                row.innerHTML = `
+                    <td class="px-4 py-2 font-medium">${metric.replace(/_/g, ' ').title()}</td>
+                    <td class="px-4 py-2">${stats.mean.toFixed(2)}</td>
+                    <td class="px-4 py-2">${stats.median.toFixed(2)}</td>
+                    <td class="px-4 py-2">${stats.std.toFixed(2)}</td>
+                    <td class="px-4 py-2">${stats.min.toFixed(2)}</td>
+                    <td class="px-4 py-2">${stats.max.toFixed(2)}</td>
+                    <td class="px-4 py-2 ${trendClass}">${trendIcon} ${trend.trend_direction}</td>
+                `;
+
+                tbody.appendChild(row);
+            }
+        }
+
+        function renderAnomalies() {
+            try {
+                const container = document.getElementById('anomalies-container');
+                if (!container) {
+                    console.error('anomalies-container element not found');
+                    return;
+                }
+                container.innerHTML = '';
+
+                console.log('Rendering anomalies...');
+                let totalAnomalies = 0;
+                for (const metric in analysisResults) {
+                    if (metric === 'correlations') continue;
+
+                    const analysis = analysisResults[metric];
+                    if (!analysis || !analysis.anomalies) continue;
+
+                    const anomalies = analysis.anomalies;
+                    totalAnomalies += anomalies.length;
+
+                    if (anomalies.length > 0) {
+                        const metricDiv = document.createElement('div');
+                        metricDiv.className = 'mb-4';
+                        metricDiv.innerHTML = `
+                            <h4 class="font-semibold text-gray-900 mb-2">${metric.replace(/_/g, ' ').replace(/\\b\\w/g, l => l.toUpperCase())}</h4>
+                            <div class="space-y-2">
+                                ${anomalies.map(anomaly => `
+                                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded">
+                                        <p class="text-sm text-yellow-800">
+                                            <strong>Date:</strong> ${anomaly.date} |
+                                            <strong>Value:</strong> ${anomaly.value.toFixed(2)} |
+                                            <strong>Z-Score:</strong> ${anomaly.z_score.toFixed(2)}
+                                        </p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                        container.appendChild(metricDiv);
+                    }
+                }
+
+                if (totalAnomalies === 0) {
+                    container.innerHTML = '<div class="text-center py-8 text-gray-500">No anomalies detected in the current data range</div>';
+                }
+                console.log(`Anomalies rendered: ${totalAnomalies} total`);
+            } catch (error) {
+                console.error('Error rendering anomalies:', error);
+            }
+        }
+
+        function renderCorrelationMatrix() {
+            try {
+                const container = document.getElementById('correlation-matrix');
+                if (!container) {
+                    console.error('correlation-matrix element not found');
+                    return;
+                }
+                container.innerHTML = '';
+
+                console.log('Rendering correlation matrix...');
+                if (Object.keys(healthData).length < 2) {
+                    container.innerHTML = '<div class="text-gray-500 text-center py-8">Correlation analysis requires multiple metrics</div>';
+                    return;
+                }
+
+                if (analysisResults.correlations) {
+                    const correlations = analysisResults.correlations;
+                    const metrics = Object.keys(correlations);
+
+                    const table = document.createElement('table');
+                    table.className = 'min-w-full bg-white border border-gray-200 rounded-lg text-sm';
+
+                    // Header
+                    const thead = document.createElement('thead');
+                    thead.className = 'bg-gray-50';
+                    const header = document.createElement('tr');
+                    header.innerHTML = '<th class="px-4 py-2 border-b font-semibold text-gray-700 text-left">Metric</th>';
+                    metrics.forEach(metric => {
+                        const displayName = metric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                        header.innerHTML += `<th class="px-4 py-2 border-b font-semibold text-gray-700 text-center">${displayName}</th>`;
+                    });
+                    thead.appendChild(header);
+                    table.appendChild(thead);
+
+                    // Rows
+                    const tbody = document.createElement('tbody');
+                    metrics.forEach(metric1 => {
+                        const row = document.createElement('tr');
+                        row.className = 'border-b';
+                        const displayName1 = metric1.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                        row.innerHTML = `<td class="px-4 py-2 border-b font-medium">${displayName1}</td>`;
+
+                        metrics.forEach(metric2 => {
+                            const correlation = correlations[metric1][metric2];
+                            const absCorr = Math.abs(correlation);
+                            const colorClass = absCorr > 0.7 ? 'bg-red-100' :
+                                             absCorr > 0.5 ? 'bg-yellow-100' :
+                                             absCorr > 0.3 ? 'bg-blue-100' : '';
+
+                            row.innerHTML += `<td class="px-4 py-2 border-b text-center ${colorClass}">${correlation.toFixed(3)}</td>`;
+                        });
+
+                        tbody.appendChild(row);
+                    });
+                    table.appendChild(tbody);
+
+                    // Add legend
+                    const legend = document.createElement('div');
+                    legend.className = 'mt-4 text-sm text-gray-600';
+                    legend.innerHTML = `
+                        <p><span class="bg-red-100 px-2 py-1 rounded">Strong (>0.7)</span>
+                        <span class="bg-yellow-100 px-2 py-1 rounded">Moderate (0.5-0.7)</span>
+                        <span class="bg-blue-100 px-2 py-1 rounded">Weak (0.3-0.5)</span></p>
+                    `;
+
+                    container.appendChild(table);
+                    container.appendChild(legend);
+                    console.log('Correlation matrix rendered successfully');
+                } else {
+                    container.innerHTML = '<div class="text-gray-500 text-center py-8">No correlation data available</div>';
+                }
+            } catch (error) {
+                console.error('Error rendering correlation matrix:', error);
+            }
+        }
+
+        async function loadInsights() {
+            const container = document.getElementById('insights-container');
+            const countElement = document.getElementById('insights-count');
+
+            if (!container) {
+                console.error('insights-container not found');
+                return;
+            }
+
+            // Show loading state
+            container.innerHTML = '<div class="text-center py-8"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div><p class="text-gray-500 mt-2">Loading insights...</p></div>';
+            if (countElement) countElement.textContent = '...';
+
+            try {
+                // Get current timeframe from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const days = urlParams.get('days');
+                const insightsUrl = days ? `/api/insights?days=${days}` : '/api/insights';
+
+                console.log('Fetching insights from:', insightsUrl);
+                const response = await fetch(insightsUrl);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                const data = await response.json();
+                console.log('Insights data:', data);
+                renderInsights(data.insights);
+                if (countElement) countElement.textContent = data.insights.length;
+            } catch (error) {
+                console.error('Error loading insights:', error);
+                container.innerHTML = `<div class="text-center py-8 text-red-600"><p>Error loading insights: ${error.message}</p><button onclick="loadInsights()" class="mt-2 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">Retry</button></div>`;
+                if (countElement) countElement.textContent = 'Error';
+            }
+        }
+
+        function renderInsights(insights) {
+            const container = document.getElementById('insights-container');
+            container.innerHTML = '';
+
+            if (insights.length === 0) {
+                container.innerHTML = '<div class="text-gray-500 text-center py-8">No specific insights generated</div>';
+                return;
+            }
+
+            insights.forEach(insight => {
+                const div = document.createElement('div');
+                div.className = `insight-${insight.severity} bg-gray-50 rounded-lg p-4 mb-4`;
+
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-semibold text-gray-900">${insight.title}</h4>
+                        <span class="text-xs px-2 py-1 rounded-full bg-white">${insight.severity}</span>
+                    </div>
+                    <p class="text-gray-700 mb-2">${insight.description}</p>
+                    <p class="text-sm text-gray-600 font-medium">Recommendation: ${insight.recommendation}</p>
+                `;
+
+                container.appendChild(div);
+            });
+        }
+
+        async function refreshInsights() {
+            await loadInsights();
+        }
+
+        function changeTimeframe(days) {
+            // Update URL without page reload
+            const url = new URL(window.location);
+            if (days) {
+                url.searchParams.set('days', days);
+            } else {
+                url.searchParams.delete('days');
+            }
+            window.history.pushState({}, '', url);
+
+            // Update button states
+            document.querySelectorAll('[id^="btn-"]').forEach(btn => {
+                btn.className = btn.className.replace('bg-blue-600 text-white', 'bg-white text-gray-700 hover:bg-gray-100');
+            });
+
+            const activeBtn = days ? document.getElementById(`btn-${days}`) : document.getElementById('btn-all');
+            if (activeBtn) {
+                activeBtn.className = activeBtn.className.replace('bg-white text-gray-700 hover:bg-gray-100', 'bg-blue-600 text-white');
+            }
+
+            // Reload data and insights for new timeframe
+            loadData();
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            {% if not no_data %}
+            loadData();
+            {% endif %}
+        });
+    </script>
+</body>
+</html>

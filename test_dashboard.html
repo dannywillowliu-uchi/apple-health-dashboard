@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="p-8">
+    <h1 class="text-2xl font-bold mb-4">Dashboard Sections Test</h1>
+
+    <!-- Monthly Statistics -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+        <h2 class="text-xl font-semibold mb-4">Monthly Statistics</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full table-auto text-sm">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-2 text-left">Metric</th>
+                        <th class="px-4 py-2 text-left">Mean</th>
+                        <th class="px-4 py-2 text-left">Median</th>
+                        <th class="px-4 py-2 text-left">Std Dev</th>
+                        <th class="px-4 py-2 text-left">Min</th>
+                        <th class="px-4 py-2 text-left">Max</th>
+                        <th class="px-4 py-2 text-left">Trend</th>
+                    </tr>
+                </thead>
+                <tbody id="stats-table">
+                    <!-- Test if this gets populated -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Anomaly Detection -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+        <h2 class="text-xl font-semibold mb-4">Anomaly Detection</h2>
+        <div id="anomalies-container">
+            <!-- Test if this gets populated -->
+        </div>
+    </div>
+
+    <!-- Correlation Analysis -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+        <h2 class="text-xl font-semibold mb-4">Correlation Analysis</h2>
+        <div id="correlation-matrix">
+            <!-- Test if this gets populated -->
+        </div>
+    </div>
+
+    <script>
+        console.log('Test script starting...');
+
+        // Test data loading
+        async function testLoad() {
+            try {
+                console.log('Fetching test data...');
+                const response = await fetch('/api/data');
+                const data = await response.json();
+                console.log('Test data loaded:', data);
+
+                window.healthData = data.health_data;
+                window.analysisResults = data.analysis_results;
+
+                console.log('Health data keys:', Object.keys(window.healthData));
+                console.log('Analysis results keys:', Object.keys(window.analysisResults));
+
+                // Test functions
+                testRenderStatsTable();
+                testRenderAnomalies();
+                testRenderCorrelationMatrix();
+
+            } catch (error) {
+                console.error('Test failed:', error);
+            }
+        }
+
+        function testRenderStatsTable() {
+            console.log('Testing stats table...');
+            const tbody = document.getElementById('stats-table');
+            tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-2 text-center text-green-600">Stats table element found and accessible!</td></tr>';
+        }
+
+        function testRenderAnomalies() {
+            console.log('Testing anomalies...');
+            const container = document.getElementById('anomalies-container');
+            container.innerHTML = '<div class="text-green-600 text-center py-4">Anomalies container found and accessible!</div>';
+        }
+
+        function testRenderCorrelationMatrix() {
+            console.log('Testing correlation matrix...');
+            const container = document.getElementById('correlation-matrix');
+            container.innerHTML = '<div class="text-green-600 text-center py-4">Correlation matrix container found and accessible!</div>';
+        }
+
+        // Start test when page loads
+        document.addEventListener('DOMContentLoaded', testLoad);
+    </script>
+</body>
+</html>

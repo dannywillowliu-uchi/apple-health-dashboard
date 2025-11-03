@@ -1,0 +1,140 @@
+{
+  "en": {
+    "title": "Apple Health Data Analysis Report",
+    "executive_summary": "Executive Summary",
+    "key_metrics": "Key Metrics Dashboard",
+    "trend_analysis": "Trend Analysis",
+    "anomaly_detection": "Anomaly Detection Results",
+    "correlation_analysis": "Correlation Analysis",
+    "insights": "Health Insights",
+    "recommendations": "Recommendations",
+    "disclaimer": "Medical Disclaimer",
+    "data_quality": "Data Quality Assessment",
+    "life_events": "Life Events Impact",
+    "patterns": "Pattern Analysis",
+    "metrics": {
+      "heart_rate_variability": "Heart Rate Variability (HRV)",
+      "resting_heart_rate": "Resting Heart Rate",
+      "walking_heart_rate": "Walking Heart Rate",
+      "respiratory_rate": "Respiratory Rate",
+      "vo2_max": "VO2 Max",
+      "exercise_time": "Exercise Time",
+      "distance_walking_running": "Walking/Running Distance",
+      "active_energy": "Active Energy",
+      "basal_energy": "Basal Energy",
+      "time_in_daylight": "Time in Daylight",
+      "environmental_noise": "Environmental Noise",
+      "steps": "Steps",
+      "blood_oxygen": "Blood Oxygen (SpO2)",
+      "sleep_analysis": "Sleep Analysis"
+    },
+    "units": {
+      "heart_rate_variability": "ms",
+      "resting_heart_rate": "bpm",
+      "walking_heart_rate": "bpm",
+      "respiratory_rate": "breaths/min",
+      "vo2_max": "mL/kg/min",
+      "exercise_time": "minutes",
+      "distance_walking_running": "km",
+      "active_energy": "kcal",
+      "basal_energy": "kcal",
+      "time_in_daylight": "minutes",
+      "environmental_noise": "dB",
+      "steps": "count",
+      "blood_oxygen": "%",
+      "sleep_analysis": "hours"
+    },
+    "status": {
+      "good": "Good",
+      "warning": "Warning",
+      "critical": "Critical",
+      "unknown": "Unknown"
+    },
+    "trends": {
+      "increasing": "Increasing",
+      "decreasing": "Decreasing",
+      "stable": "Stable"
+    },
+    "priorities": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "severity": {
+      "critical": "Critical Issues",
+      "warning": "Warnings",
+      "positive": "Positive Findings",
+      "info": "Additional Information"
+    }
+  },
+  "zh": {
+    "title": "苹果健康数据分析报告",
+    "executive_summary": "执行摘要",
+    "key_metrics": "关键指标仪表板",
+    "trend_analysis": "趋势分析",
+    "anomaly_detection": "异常检测结果",
+    "correlation_analysis": "相关性分析",
+    "insights": "健康洞察",
+    "recommendations": "建议",
+    "disclaimer": "医疗免责声明",
+    "data_quality": "数据质量评估",
+    "life_events": "生活事件影响",
+    "patterns": "模式分析",
+    "metrics": {
+      "heart_rate_variability": "心率变异性 (HRV)",
+      "resting_heart_rate": "静息心率",
+      "walking_heart_rate": "步行心率",
+      "respiratory_rate": "呼吸频率",
+      "vo2_max": "最大摄氧量",
+      "exercise_time": "运动时间",
+      "distance_walking_running": "步行/跑步距离",
+      "active_energy": "活动能量",
+      "basal_energy": "基础能量",
+      "time_in_daylight": "日光照射时间",
+      "environmental_noise": "环境噪音",
+      "steps": "步数",
+      "blood_oxygen": "血氧饱和度",
+      "sleep_analysis": "睡眠分析"
+    },
+    "units": {
+      "heart_rate_variability": "毫秒",
+      "resting_heart_rate": "次/分钟",
+      "walking_heart_rate": "次/分钟",
+      "respiratory_rate": "次/分钟",
+      "vo2_max": "毫升/公斤/分钟",
+      "exercise_time": "分钟",
+      "distance_walking_running": "公里",
+      "active_energy": "千卡",
+      "basal_energy": "千卡",
+      "time_in_daylight": "分钟",
+      "environmental_noise": "分贝",
+      "steps": "步",
+      "blood_oxygen": "%",
+      "sleep_analysis": "小时"
+    },
+    "status": {
+      "good": "良好",
+      "warning": "警告",
+      "critical": "严重",
+      "unknown": "未知"
+    },
+    "trends": {
+      "increasing": "上升",
+      "decreasing": "下降",
+      "stable": "稳定"
+    },
+    "priorities": {
+      "critical": "紧急",
+      "high": "高",
+      "medium": "中等",
+      "low": "低"
+    },
+    "severity": {
+      "critical": "严重问题",
+      "warning": "警告",
+      "positive": "积极发现",
+      "info": "补充信息"
+    }
+  }
+}
